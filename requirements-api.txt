@@ -1,0 +1,8 @@
+# Dépendances de l'API seule (image Docker du TP6). requirements.txt reste celui du poste.
+# scikit-learn et numpy : mêmes versions qu'à l'entraînement, sinon le .joblib peut être illisible.
+fastapi==0.115.*
+uvicorn[standard]==0.30.*
+pydantic==2.9.*
+scikit-learn==1.5.2
+numpy==2.4.6
+joblib==1.4.*

@@ -5,3 +5,4 @@ hypothesis==6.168.3
 ruff==0.16.9
 mypy==2.3.1
 pre-commit==4.6.2
+PyYAML==6.0.3  # lu par tests/test_tp6_conformite.py (TP6)

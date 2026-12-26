@@ -5,6 +5,8 @@ Usage :
   python src/predict.py "Livraison rapide, très satisfait"
   >>> from predict import predict ; predict("texte")
 """
+import logging
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -12,7 +14,11 @@ from typing import Literal, TypedDict
 
 import joblib
 
-MODELE = Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"
+# Dans un conteneur, le modèle est monté ailleurs : le chemin vient de l'environnement (TP6).
+MODELE = Path(
+    os.getenv("MODEL_PATH", str(Path(__file__).resolve().parents[1] / "models" / "sentiment.joblib"))
+)
+logger = logging.getLogger("uvicorn.error")  # visible dans docker logs, au format d'uvicorn
 ModelLabel = Literal["positive", "negative"]
 
 
@@ -25,8 +31,10 @@ class Prediction(TypedDict):
 def charger_modele():
     """Chargé une seule fois par processus, pas à chaque appel."""
     if not MODELE.exists():
-        raise FileNotFoundError("models/sentiment.joblib absent : lancez python src/train.py")
-    return joblib.load(MODELE)
+        raise FileNotFoundError(f"sentiment.joblib absent ({MODELE}) : lancez python src/train.py")
+    modele = joblib.load(MODELE)
+    logger.info("Modèle chargé depuis %s", MODELE)
+    return modele
 
 
 def predict(texte: str) -> Prediction:
