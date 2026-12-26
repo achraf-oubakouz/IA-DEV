@@ -43,7 +43,9 @@ def test_espaces_refuses(session):
 def test_modele_non_charge(session, monkeypatch):
     from api.main import app
 
-    monkeypatch.setattr(app.state, "classifier", None)
+    # app.state range ses attributs dans _state : avec pytest 9, monkeypatch.setattr effacerait
+    # le classifieur à la fin du test au lieu de le restaurer, et le test suivant recevrait des 503.
+    monkeypatch.setitem(app.state._state, "classifier", None)
     assert client.predire(session, "Très bien").message == client.SANS_MODELE
 
 
